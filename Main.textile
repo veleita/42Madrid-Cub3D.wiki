@@ -47,7 +47,7 @@ The get_var function generates the pointer to var and stores it internally as a 
 
 ***
 
-The init function reads and parses the .cub file which should be passed as the first argument (argv[1]). You can see this function in detail on the init page.
+The init function reads and parses the .cub file which should be passed as the first argument (argv[1]). You can see this function in detail on the "init page":https://github.com/veleita/42Madrid-Cub3D/wiki/Init .
 
 <pre><code>init(argv[1], var);</code></pre>
 
