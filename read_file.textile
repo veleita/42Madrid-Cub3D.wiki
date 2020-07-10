@@ -1,0 +1,147 @@
+This function parses the information in the .cub file line by line.
+<pre><code>void	parse_parameters(char *line, int len, int fd, t_file *file)
+{
+	int it;
+
+	it = 0;
+	remove_space(line, &it);
+	if (line[it] == 'R')
+		get_resolution(line, file->params, it + 1);      
+	else if (line[it] == 'N' && line[it + 1] == 'O')
+		file->params->no = get_path(line, it + 2);
+	else if (line[it] == 'S' && line[it + 1] == 'O')
+		file->params->so = get_path(line, it + 2);
+	else if (line[it] == 'W' && line[it + 1] == 'E')
+		file->params->we = get_path(line, it + 2);
+	else if (line[it] == 'E' && line[it + 1] == 'A')
+		file->params->ea = get_path(line, it + 2);
+	else if (line[it] == 'S' && line[it + 1] == ' ')
+		file->params->sprt = get_path(line, it + 1);
+	else if (line[it] == 'F')
+		file->params->floor_rgb = get_color(line, it + 1);
+	else if (line[it] == 'C')
+		file->params->ceiling_rgb = get_color(line, it + 1);
+	else if (line[it] == '1')
+	{
+		all_parameters(file->params);
+		read_map(line, fd, len, file->map);
+		return ;
+	}
+	free(line);
+}</code></pre>
+
+***
+remove_space moves the it iterator to the beginning of line, trimming the spaces.
+<pre><code>remove_space(line, &it);</code></pre>
+<pre><code>void	 remove_space(char *line, int *it)
+{
+  while (line[*it] == ' ' || line[*it] == '\f' || line[*it] == '\t')
+    (*it)++;
+}</code></pre>
+
+***
+If an 'R' identifier is encountered, get_resolution registers the x and y resolution of the screen.
+<pre><code>if (line[it] == 'R')
+		get_resolution(line, file->params, it + 1);</code></pre>
+<pre><code>static void	get_resolution(char *line, t_parameters *params, 
+		int it)
+{
+	if (params->resolution_x != 0 || params->resolution_y != 0)
+		ft_exit_fail("Found more than one resolution value");
+	remove_space(line, &it);
+	while (line[it] >= '0' && line[it] <= '9')
+	{
+		params->resolution_x = params->resolution_x * 10 +
+			line[it] - '0';
+		it++;
+	}
+	it++;
+	while ('0' <= line[it] && line[it] <= '9')
+	{
+		params->resolution_y = params->resolution_y * 10 +
+			line[it] - '0';
+		it++;
+	}
+	params->resolution_x = (params->resolution_x < 200) ?
+		200 : params->resolution_x;
+	params->resolution_y = (params->resolution_y < 200) ?
+		200 : params->resolution_y;
+	params->resolution_x = (params->resolution_x > 1900) ?
+		1900 : params->resolution_x;
+	params->resolution_y = (params->resolution_y > 1440) ?
+		1440 : params->resolution_y;
+}
+</code></pre>
+Note that the minimum resolution is set to 200x200, and the maximum to 1900x1440. The program will run slightly faster on smaller screens.
+
+***
+If a 'NO', 'SO', 'EA', 'WE' or 'S' identifier is encountered, the get_path function will register the path of the texture or sprite image (this image must be an .xpm file).
+<pre><code>else if (line[it] == 'N' && line[it + 1] == 'O')
+		file->params->no = get_path(line, it + 2);
+	else if (line[it] == 'S' && line[it + 1] == 'O')
+		file->params->so = get_path(line, it + 2);
+	else if (line[it] == 'W' && line[it + 1] == 'E')
+		file->params->we = get_path(line, it + 2);
+	else if (line[it] == 'E' && line[it + 1] == 'A')
+		file->params->ea = get_path(line, it + 2);
+	else if (line[it] == 'S' && line[it + 1] == ' ')
+		file->params->sprt = get_path(line, it + 1);</code></pre>
+<pre><code>static char	*get_path(char *line, int it)
+{
+	char *ret;
+	int  len;
+
+	remove_space(line, &it);
+	len = it;
+	while (!(line[len] == ' ' || line[len] == '\0'))
+		len++;
+	if (!(ret = (char*)malloc(len - it + 1)))
+		ft_exit_fail("Couldn't allocate path (read_file.c)");
+	len = 0;
+	while (!(line[it] == ' ' || line[it] == '\0'))
+	{
+		ret[len] = line[it];
+		len++;
+		it++;
+	}
+	ret[len] = '\0';
+	return (ret);</code></pre>
+
+***
+If a 'F' or 'C' identifier is encountered, the get_color function will register the rgb values of the color for the floor and ceiling.
+<pre><code>else if (line[it] == 'F')
+		file->params->floor_rgb = get_color(line, it + 1);
+	else if (line[it] == 'C')
+		file->params->ceiling_rgb = get_color(line, it + 1);</code></pre>
+<pre><code>static t_color	get_color(char *line, int it)
+{
+	t_color 	ret;
+	int		checker;
+
+	ret.r = 0;
+	ret.g = 0;
+	ret.b = 0;
+	checker = 0;
+	remove_space(line, &it);
+	while (line[it++] >= '0' && line[it - 1] <= '9')
+	{
+		ret.r = ret.r * 10 + line[it - 1] - '0';
+		checker++;
+	}
+	while (line[it++] >= '0' && line[it - 1] <= '9')
+	{
+		ret.g = ret.g * 10 + line[it - 1] - '0';
+		checker++;
+	}
+	while (line[it++] >= '0' && line[it - 1] <= '9')
+	{
+		ret.b = ret.b * 10 + line[it - 1] - '0';
+		checker++;
+	}
+	if (checker > 9)
+		ft_exit_fail("Invalid rgb values (read_file.c)");
+	return (ret);
+}</code></pre>
+
+***
+A valid bitmap must be framed with '1'
