@@ -56,12 +56,25 @@ The init function reads and parses the .cub file which should be passed as the f
 When only one argument, the program runs the game normally
 <pre><code>if (argc == 2)
 	game_option(var);</code></pre>
-
-***
-First, a window is created. The window's id, a void* variable, is stored in the id struct. Its dimensions are the ones specified on the .cub file and its title is "cub3D".
 <pre><code>void	game_option(t_var *var)
 {
 	var->id->win = mlx_new_window(var->id->mlx,
+			var->file->params->resolution_x,
+			var->file->params->resolution_y,
+			"cub3D");
+	if (var->id->win == NULL)
+		ft_exit_fail("Failed to open new window (init.c)");
+	zero_values(var);
+	mlx_hook(var->id->win, 33, 1L<<17, &ft_exit_success, var);
+	mlx_hook(var->id->win, 2, 1L<<0, &key_pressed, var->key);
+	mlx_hook(var->id->win, 3, 1L<<1, &key_released, var->key);
+	mlx_loop_hook(var->id->mlx, &actualize, var);
+	mlx_loop(var->id->mlx);
+}</code></pre>
+
+***
+First, a window is created. The window's id, a void* variable, is stored in the id struct. Its dimensions are the ones specified on the .cub file and its title is "cub3D".
+<pre><code>var->id->win = mlx_new_window(var->id->mlx,
 			var->file->params->resolution_x,
 			var->file->params->resolution_y,
 			"cub3D");
