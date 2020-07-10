@@ -1,0 +1,161 @@
+This function registers all of the initial variables.
+<pre><code>void	init(const char *file_name, t_var *var)
+{
+	var->file = read_file(file_name);
+	if (!(var->id = (t_id*)malloc(sizeof(t_id))))
+		ft_exit_fail("Failed to allocate t_id (init.c)");
+	if (!(var->id->mlx = mlx_init()))
+		ft_exit_fail("Failed to establish mlx (init.c)");
+	if (!(var->ray = (t_ray*)malloc(sizeof(t_ray))))
+		ft_exit_fail("Couldn't allocate memory for ray struct");
+	var->spr_ray = (t_sprite_ray*)malloc(sizeof(t_sprite_ray));
+	if (var->spr_ray == 0)
+		ft_exit_fail("Couldn't allocate memory for ray struct");
+	var->spr_ray->sprite_order = 
+		(int*)malloc(var->file->map->num_sprites * 
+				sizeof(int));
+	var->spr_ray->wall_z = 
+		(double*)malloc(var->file->params->resolution_x * 
+				sizeof(double));
+	if (!(var->spr_ray->sprite_order && var->spr_ray->wall_z))
+		ft_exit_fail("Couldn't allocate memory for sprite arrays");
+	var->images = create_images(var->id->mlx, var->file->params);
+	if (!(var->key = (t_key*)malloc(sizeof(t_key))))
+		ft_exit_fail("Oops error allocating t_key (init.c)");
+}</code></pre>
+
+***
+The read_file function generates a file struct with all of the necessary information extracted from the .cub file that's been passed as an argument, and returns a pointer to that struct.
+<pre><code>var->file = read_file(file_name);</code></pre>
+<pre><code>t_file	*read_file(const char *file_name)
+{
+	t_file *file;
+	char	*line;
+	int	len;
+	int	fd;
+
+	if ((fd = open(file_name, O_RDONLY)) == -1)
+		ft_exit_fail("Invalid file (read_file.c)");
+	if (!(file = (t_file*)malloc(sizeof(t_file))))
+		ft_exit_fail("Couldn't allocate t_file (init.c)");
+	if (!(file->map = (t_map*)malloc(sizeof(t_map))))
+		ft_exit_fail("Couldn't allocate t_map (init.c)");
+	if (!(file->params = (t_parameters*)malloc(sizeof(t_parameters))))
+		ft_exit_fail("Couldn't allocate parameters (init.c)");
+	file->map->file_name = file_name;
+	init_values(file);
+	while ((len = get_next_line(fd, &line)) > 0 && ++file->map->map_line)
+		parse_parameters(line, len, fd, file);
+	free(line);
+	return (file);
+}</code></pre>
+
+It opens the .cub file and stores its file descriptor in the fd variable.
+<pre><code>if ((fd = open(file_name, O_RDONLY)) == -1)
+		ft_exit_fail("Invalid file (read_file.c)");</code></pre>
+
+The file, map and params structs are allocated.
+<pre><code>if (!(file = (t_file*)malloc(sizeof(t_file))))
+		ft_exit_fail("Couldn't allocate t_file (init.c)");
+if (!(file->map = (t_map*)malloc(sizeof(t_map))))
+	ft_exit_fail("Couldn't allocate t_map (init.c)");
+if (!(file->params = (t_parameters*)malloc(sizeof(t_parameters))))
+	ft_exit_fail("Couldn't allocate parameters (init.c)");</code></pre>
+
+<pre><code>typedef struct		s_file
+{
+	t_parameters	*params;
+	t_map		*map;
+}			t_file;</code></pre>
+<pre><code>typedef struct		s_parameters
+{
+	int		resolution_x;
+	int		resolution_y;
+	char		*no;
+	char		*so;
+	char		*ea;
+	char		*we;
+	char		*sprt;
+	t_color 	floor_rgb;
+	t_color		ceiling_rgb;
+}			t_parameters;</code></pre>
+<pre><code>typedef struct		s_map
+{
+	const char	*file_name;
+	int		map_line;
+	int		x;
+	int		y;
+	t_camera	*camera;
+	int		num_sprites;
+	t_sprite	**sprite;
+	int		**map;
+}			t_map;</code></pre>
+
+***
+Initializes some variables in the map and params structs
+<pre><code>init_values(file);</code></pre>
+<pre><code>void	init_values(t_file *file)
+{
+	file->map->x = 0;
+	file->map->y = 0;
+	file->map->map_line = 0;
+	file->map->num_sprites= 0;
+	file->params->resolution_x = 0;
+	file->params->resolution_y = 0;
+	file->params->no = 0;
+	file->params->so = 0;
+	file->params->ea = 0;
+	file->params->we = 0;
+	file->params->sprt = 0;
+}</code></pre>
+
+***
+Fills the map and params structs with the information in the .cub file.
+* get_next_line reads the .cub file (using its file descriptor in fd) line by line, storing each line in the line variable. See more on the get_next_line page.
+* parse_parameters parses the information in the file. See more on the read_file page.
+<pre><code>while ((len = get_next_line(fd, &line)) > 0 && ++file->map->map_line)
+		parse_parameters(line, len, fd, file);
+	free(line);</code></pre>
+
+***
+Going back to the init function. Some structs and arrays are allocated in that same function, but the images are created apart.
+<pre><code>var->images = create_images(var->id->mlx, var->file->params);</code></pre>
+<pre><code>static t_images	*create_images(void *mlx, t_parameters *params)
+{
+	t_images *images;
+
+	if (!(images = (t_images*)malloc(sizeof(t_images))))
+		ft_exit_fail("Couldn't allocate t_images (init.c)");
+	if (!(images->screen = (t_screen*)malloc(sizeof(t_screen))))
+		ft_exit_fail("Failed to allocate t_screen (init.c)");
+	if (!(images->screen->id = mlx_new_image(mlx, params->resolution_x,
+					params->resolution_y)))
+		ft_exit_fail("Failed to create image (init.c)");
+	images->screen->addr = (int*)mlx_get_data_addr(images->screen->id,
+			&images->screen->bpp,
+			&images->screen->size_line,
+			&images->screen->endian);
+	ft_bzero(images->screen->addr,
+			(params->resolution_x * params->resolution_y));
+	images->north = create_texture(mlx, params->no);
+	images->south = create_texture(mlx, params->so);
+	images->east = create_texture(mlx, params->ea);
+	images->west = create_texture(mlx, params->we);
+	images->sprite = create_texture(mlx, params->sprt);
+	return (images);
+}
+</code></pre>
+<pre><code>static t_texture	*create_texture(void *mlx, char *path)
+{
+	t_texture *texture;
+
+	if (!(texture = (t_texture*)malloc(sizeof(t_texture))))
+		ft_exit_fail("Couldn't allocate t_texture (init.c)");
+	if (!(texture->id = mlx_xpm_file_to_image(mlx, path, 
+			&texture->width, &texture->height)))
+		ft_exit_fail("Couldn't charge texture, invalid path (init.c)");
+	texture->addr = (int*)mlx_get_data_addr(texture->id, &texture->bpp,
+			&texture->size_line, &texture->endian);
+	return (texture);
+}</code></pre>
+It is important that the images' addresses are casted to (int*). All the mlx functions can be found in the minibx directory.
