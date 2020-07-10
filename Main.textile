@@ -105,11 +105,13 @@ The zero_values function initializes some variables.
 This hook manages the destroy notify event, triggered when the window is closed by clicking the 'X'. When the event is triggered, the ft_exit_success function is called, you can see it in detail on the exit page.
 <pre><code>mlx_hook(var->id->win, 33, 1L<<17, &ft_exit_success, var);</code></pre>
 
+
 This hook manages the key pressed event, triggered while a key is being pressed.
 <pre><code>mlx_hook(var->id->win, 2, 1L<<0, &key_pressed, var->key);</code></pre>
 This hook manages the key released event, triggered when a key is released.
 <pre><code>mlx_hook(var->id->win, 3, 1L<<1, &key_released, var->key);</code></pre>
 When any of these two events are triggered, the key_pressed and key_released functions, respectively, are called. You can see them in detail on the input page.
+
 
 This hook runs constantly and actualizes the rendered image by calling the actualize function, you can see it in detail on the render page.
 <pre><code>mlx_loop_hook(var->id->mlx, &actualize, var);</code></pre>
