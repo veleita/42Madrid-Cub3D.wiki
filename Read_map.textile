@@ -8,7 +8,7 @@ This function registers the bitmap and checks that it is valid.
 
 	num_sprites = get_map_dimensions(line, fd, len, map);
 	charge_map(map);
-	if ((fd = open(map->file_name, O_RDONLY)) == -1)
+	if ((fd = open(map->file_name, O_RDONLY)) == - 1)
 		ft_exit_fail("Error opening file (read_map.c)");
 	player = 0;
 	line_2 = 0;
@@ -107,7 +107,6 @@ The fill_map function loads each of the bitmap lines to the int** array that had
 The map_objects function registers the numbers on the bitmap (not the spaces nor the player, which is a letter).
 <pre><code>if ('0' <= line[it] && line[it] <= '9')
 			map_objects(line[it], x, y, map);</code></pre>
-<pre><code></code></pre>
 <pre><code>static void	map_objects(char number, int x, int y, t_map *map)
 {
 	map->map[y][x] = number - '0';
