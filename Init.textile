@@ -112,7 +112,7 @@ Initializes some variables in the map and params structs
 ***
 Fills the map and params structs with the information in the .cub file.
 * get_next_line reads the .cub file (using its file descriptor in fd) line by line, storing each line in the line variable. See more on the get_next_line page.
-* parse_parameters parses the information in the file. See more on the read_file page.
+* parse_parameters parses the information in the file. See more on the "Read_file page":https://github.com/veleita/42Madrid-Cub3D/wiki/Read_file.
 <pre><code>while ((len = get_next_line(fd, &line)) > 0 && ++file->map->map_line)
 		parse_parameters(line, len, fd, file);
 	free(line);</code></pre>
