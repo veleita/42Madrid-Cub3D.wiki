@@ -158,4 +158,4 @@ Going back to the init function. Some structs and arrays are allocated in that s
 			&texture->size_line, &texture->endian);
 	return (texture);
 }</code></pre>
-It is important that the images' addresses are casted to (int*). All the mlx functions can be found in the minibx directory.
+It is important that the images' addresses are casted to (int*). All the mlx functions can be found in the minilibx directory.
