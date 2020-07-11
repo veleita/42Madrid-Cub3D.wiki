@@ -3,7 +3,7 @@ This function parses the information in the .cub file line by line.
 {
 	int it;
 
-	it = 0;
+        it = 0;
 	remove_space(line, &it);
 	if (line[it] == 'R')
 		get_resolution(line, file->params, it + 1);      
@@ -42,7 +42,7 @@ remove_space moves the it iterator to the beginning of line, trimming the spaces
 ***
 If an 'R' identifier is encountered, get_resolution registers the x and y resolution of the screen.
 <pre><code>if (line[it] == 'R')
-		get_resolution(line, file->params, it + 1);</code></pre>
+	get_resolution(line, file->params, it + 1);</code></pre>
 <pre><code>static void	get_resolution(char *line, t_parameters *params, 
 		int it)
 {
@@ -111,7 +111,7 @@ If a 'NO', 'SO', 'EA', 'WE' or 'S' identifier is encountered, the get_path funct
 If a 'F' or 'C' identifier is encountered, the get_color function will register the rgb values of the color for the floor and ceiling.
 <pre><code>else if (line[it] == 'F')
 		file->params->floor_rgb = get_color(line, it + 1);
-	else if (line[it] == 'C')
+else if (line[it] == 'C')
 		file->params->ceiling_rgb = get_color(line, it + 1);</code></pre>
 <pre><code>static t_color	get_color(char *line, int it)
 {
@@ -144,4 +144,19 @@ If a 'F' or 'C' identifier is encountered, the get_color function will register 
 }</code></pre>
 
 ***
-A valid bitmap must be framed with '1'
+A valid bitmap must be framed with '1's (1 = wall), so when a '1' is encountered, the program assumes that it has encountered the bitmap.
+<pre><code>else if (line[it] == '1')
+	{
+		all_parameters(file->params);
+		return (read_map(line, fd, len, file->map));
+	}</code></pre>
+The all_parameters function checks that all parameters have been already registered (the bitmap must appear at the bottom of the .cub file)
+<pre><code>void	all_parameters(t_parameters *parameters)
+{
+	if (parameters->resolution_x == 0 || parameters->resolution_y == 0 ||
+			parameters->no == 0 || parameters->so == 0 ||
+			parameters->ea == 0 || parameters->we == 0 ||
+			parameters->sprt == 0)
+		ft_exit_fail("Missing parameters in the map file");
+}</code></pre>
+The read_map function checks if the map is valid and registers it. You can see it in detail on the Read_map page.
